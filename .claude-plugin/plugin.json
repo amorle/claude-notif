@@ -1,6 +1,6 @@
 {
   "name": "claude-notif",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Notifications téléphone via ntfy quand Claude Code termine ou attend une validation — activables par projet, sans aucune donnée confidentielle envoyée.",
   "author": { "name": "amorle" }
 }

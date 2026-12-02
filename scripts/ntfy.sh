@@ -9,6 +9,13 @@ nom=$(cat "$f")
 
 case "$1" in
   stop)
+    # Tour qui n'était que la commande /notif : pas une vraie tâche, on ne notifie pas
+    tp=$(printf %s "$input" | jq -r '.transcript_path // empty')
+    [ -f "$tp" ] && tail -n 50 "$tp" \
+      | jq -rs '[.[] | select(.type=="user") | .message.content
+          | if type=="string" then . else (map(select(.type=="text") | .text) | join(" ")) end
+          | select(. != "")] | last // ""' 2>/dev/null \
+      | grep -q 'script `notif` du plugin claude-notif' && exit 0
     titre="Tâche terminée"; tags="white_check_mark"; prio=3 ;;
   notify)
     case "$(printf %s "$input" | jq -r '.notification_type // empty')" in
