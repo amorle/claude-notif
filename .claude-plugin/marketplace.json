@@ -1,0 +1,11 @@
+{
+  "name": "amorle-plugins",
+  "owner": { "name": "amorle" },
+  "plugins": [
+    {
+      "name": "claude-notif",
+      "source": "./",
+      "description": "Notifications téléphone (ntfy) pour Claude Code, activables par projet."
+    }
+  ]
+}

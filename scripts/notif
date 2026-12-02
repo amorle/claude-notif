@@ -1,0 +1,33 @@
+#!/bin/bash
+# notif on <nom> | off | status | test | setup
+. "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")/lib.sh"
+mkdir -p "$STATE_DIR"
+key=$(project_key "$PWD")
+f="$STATE_DIR/$key"
+
+case "$1" in
+  on)
+    shift; nom="${*:-Projet ${key:0:4}}"
+    printf %s "$nom" > "$f"
+    echo "🔔 Notifications activées pour ce projet : $nom" ;;
+  off)
+    rm -f "$f"; echo "🔕 Notifications désactivées pour ce projet" ;;
+  test)
+    t=$(topic) || { echo "❌ Pas de topic : crée le topic (README, étape Configuration)"; exit 1; }
+    jq -nc --arg topic "$t" --arg msg "$(cat "$f" 2>/dev/null || echo Test)" \
+      '{topic:$topic, title:"Test claude-notif", message:$msg, tags:["bell"]}' \
+      | curl -s -m 5 -d @- "$NTFY_SERVER" > /dev/null \
+      && echo "📨 Notification de test envoyée" ;;
+  setup)
+    mkdir -p "$CONF_DIR"; chmod 700 "$CONF_DIR"
+    if [ -s "$TOPIC_FILE" ]; then
+      echo "Topic déjà configuré : $(cat "$TOPIC_FILE")"
+    else
+      umask 077; openssl rand -hex 32 > "$TOPIC_FILE"
+      echo "Topic créé : $(cat "$TOPIC_FILE")"
+    fi
+    echo "→ Abonne-toi à ce topic dans l'app ntfy (serveur $NTFY_SERVER), puis : notif test" ;;
+  *)
+    if [ -f "$f" ]; then echo "🔔 Activées : $(cat "$f")"; else echo "🔕 Désactivées"; fi
+    topic > /dev/null || echo "⚠️  Aucun topic configuré : crée le topic (README, étape Configuration)" ;;
+esac
